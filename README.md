@@ -2,35 +2,27 @@
 
 # SLA-UCB
 
-### Retargetable LLM Routing under Request-Level Outcome Constraints
+**Retargetable LLM Routing under Request-Level Outcome Constraints**
 
 **Song Lai · Shunyu Yao · Ji Cheng**
 
 **AAAI-27 Main Technical Track**
 
-[OpenReview](https://openreview.net/forum?id=SGYtSXILZm) · [Quick start](#quick-start) · [Method](#method) · [Citation](#citation)
+[OpenReview](https://openreview.net/forum?id=SGYtSXILZm) · [Method](#method) · [Quick start](#quick-start) · [Citation](#citation) · [MIT License](LICENSE)
 
 </div>
 
-SLA-UCB is an LLM router that learns from the outcome vector of each selected model. At serving time, each request supplies its own reward weights and outcome thresholds. One fitted router can switch from a quality-first target to a latency-capped target between requests.
+<p align="center">
+  <img src="assets/sla-ucb-concept.png" width="880" alt="A cartoon SLA-UCB robot handles new request targets with the same learned model, filters candidates by confidence bounds, and ranks the certified candidates. The selected model supplies vector feedback. If no candidate passes, the router abstains.">
+</p>
 
-The OpenReview record may require author access.
+One learned router can serve a quality-first request, then a latency-capped request. Each request supplies its own reward weights and outcome thresholds.
 
 ## Method
 
-```mermaid
-flowchart LR
-    A["Eligible models + fixed features"] --> B["Per-outcome ridge estimates"]
-    B --> C["Lower bounds for floors<br/>Upper bounds for ceilings"]
-    D["Request descriptor"] -->|Thresholds| E
-    C --> E{"Any certified model?"}
-    E -->|Yes| F["Maximize optimistic reward"]
-    D -->|Reward weights| F
-    E -->|No| G["Abstain or use a known-safe action"]
-    F -. Selected outcome vector .-> B
-```
-
-The router maintains a shared ridge design matrix and one regression head per outcome. It accepts eligible candidates from the caller and uses the current descriptor to filter them before ranking. For lower-is-better outcomes such as latency, it compares the upper bound with the ceiling and uses the negated lower bound for optimistic reward. Learning updates use the selected model’s full outcome vector. Changing the descriptor leaves the fitted state intact.
+- **Learn from vector feedback.** The selected LLM supplies a vector of measured outcomes. One shared ridge design supports a separate conditional-mean estimate for each outcome.
+- **Certify before ranking.** The router checks lower confidence bounds against floors, such as minimum quality, and upper confidence bounds against ceilings, such as maximum latency. It ranks the certified candidates by optimistic reward under the request’s weights.
+- **Retarget at serving time.** Changing the weights or thresholds reuses the learned estimates. A descriptor can use any outcome coordinate included in the logged feedback.
 
 ## Quick start
 
@@ -42,6 +34,18 @@ cd sla-ucb
 python -m pip install -e .
 python examples/retarget.py
 ```
+
+The demo routes three requests with one warm-started router, then abstains on a deadline it cannot certify.
+
+```text
+Quality-first      flagship
+Low-latency        swift
+Compliance floor   balanced
+Tighter deadline   abstain
+```
+
+<details>
+<summary>Python API example</summary>
 
 ```python
 from sla_ucb import Descriptor, SLAUCB
@@ -67,7 +71,9 @@ print(router.select(candidates, quality_first).action)  # accurate
 print(router.select(candidates, time_limited).action)   # fast
 ```
 
-`select` returns the selected action, its status, the tuple of certified candidates, and per-candidate bounds. An outcome can enter a new descriptor as long as its coordinate was included in the logged feedback. Supply your own fixed candidate features, or build them with `fixed_features(query, model, scale=...)` using the same scale in training and serving.
+`select` returns the selected action, its status, the certified candidates, and per-candidate bounds. Supply fixed candidate features, or build them with `fixed_features(query, model, scale=...)` using one scale across training and serving.
+
+</details>
 
 ### Bounds and fallback
 
@@ -81,6 +87,8 @@ python -m unittest discover -s tests -v
 ```
 
 ## Citation
+
+The [OpenReview record](https://openreview.net/forum?id=SGYtSXILZm) may require author access.
 
 ```bibtex
 @inproceedings{lai2027slaucb,
