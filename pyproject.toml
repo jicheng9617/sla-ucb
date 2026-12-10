@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sla-ucb"
+version = "0.1.0"
+description = "Retargetable LLM routing under request-level outcome constraints"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+authors = [
+    {name = "Song Lai"},
+    {name = "Shunyu Yao"},
+    {name = "Ji Cheng"},
+]
+
+[project.urls]
+Repository = "https://github.com/jicheng9617/sla-ucb"
+OpenReview = "https://openreview.net/forum?id=SGYtSXILZm"
+
+[tool.setuptools.packages.find]
+where = ["src"]
