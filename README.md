@@ -8,7 +8,7 @@
 
 **AAAI-27 Main Technical Track**
 
-[OpenReview](https://openreview.net/forum?id=SGYtSXILZm) · [Method](#method) · [Quick start](#quick-start) · [Citation](#citation) · [MIT License](LICENSE)
+[Full paper (PDF)](full%20paper/SLA-UCB_full_paper.pdf) · [OpenReview](https://openreview.net/forum?id=SGYtSXILZm) · [Method](#method) · [Quick start](#quick-start) · [Citation](#citation) · [MIT License](LICENSE)
 
 </div>
 
