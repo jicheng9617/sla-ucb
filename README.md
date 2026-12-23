@@ -2,7 +2,7 @@
 
 # SLA-UCB
 
-**Retargetable LLM Routing under Request-Level Outcome Constraints**
+**Retargetable LLM Routing Under Request-Level Outcome Constraints**
 
 **Song Lai · Shunyu Yao · Ji Cheng**
 
@@ -92,7 +92,7 @@ The [OpenReview record](https://openreview.net/forum?id=SGYtSXILZm) may require 
 
 ```bibtex
 @inproceedings{lai2027slaucb,
-  title     = {{SLA-UCB}: Retargetable {LLM} Routing under Request-Level Outcome Constraints},
+  title     = {{SLA-UCB}: Retargetable {LLM} Routing Under Request-Level Outcome Constraints},
   author    = {Lai, Song and Yao, Shunyu and Cheng, Ji},
   booktitle = {AAAI Conference on Artificial Intelligence},
   year      = {2027}
